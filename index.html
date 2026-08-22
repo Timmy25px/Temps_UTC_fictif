@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Horloge Fictive (UTC+10:16)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #eee;
+      text-align: center;
+      margin-top: 40px;
+    }
+    #clock { font-size: 3rem; }
+    #date  { font-size: 1.4rem; opacity: 0.8; }
+    #tz    { font-size: 1rem; opacity: 0.6; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <div id="clock">--:--:--</div>
+  <div id="date">--/--/----</div>
+  <div id="tz">UTC+11:44</div>
+
+  <script>
+    // Décalage fictif : UTC + 10h16
+    const offsetMinutes = 10 * 60 + 16;
+
+    let utcBase = null;
+
+    // Fonction JSONP appelée par /t?callback=handleServerTime
+    function handleServerTime(data) {
+      if (data && data.utc) {
+        utcBase = new Date(data.utc);
+      }
+    }
+
+    function updateClock() {
+      let nowUtc;
+
+      // Si le serveur n'a rien renvoyé → on utilise l'heure UTC locale
+      if (!utcBase) {
+        nowUtc = new Date(new Date().toISOString());
+      } else {
+        nowUtc = new Date(
+          utcBase.getTime() + (Date.now() - utcBase.getTime())
+        );
+      }
+
+      // Application du fuseau fictif UTC+10:16
+      const fictif = new Date(nowUtc.getTime() + offsetMinutes * 60000);
+
+      const h  = String(fictif.getUTCHours()).padStart(2, "0");
+      const m  = String(fictif.getUTCMinutes()).padStart(2, "0");
+      const s  = String(fictif.getUTCSeconds()).padStart(2, "0");
+
+      const d  = String(fictif.getUTCDate()).padStart(2, "0");
+      const mo = String(fictif.getUTCMonth() + 1).padStart(2, "0");
+      const y  = fictif.getUTCFullYear();
+
+      document.getElementById("clock").textContent = `${h}:${m}:${s}`;
+      document.getElementById("date").textContent  = `${d}/${mo}/${y}`;
+    }
+
+    setInterval(updateClock, 1000);
+  </script>
+
+  <!-- Référence atomique -->
+  <script src="/t?callback=handleServerTime"></script>
+
+</body>
+</html>
